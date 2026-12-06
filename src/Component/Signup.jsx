@@ -1,7 +1,9 @@
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function Signup() {
+  const navigate = useNavigate();
 
   const [form, setForm] = useState({
     name: '',
@@ -9,18 +11,54 @@ function Signup() {
     phone: '',
     password: ''
   });
+  const [passwordError, setPasswordError] = useState('');
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [name]: value
     });
+
+    if (name === 'password') {
+      setPasswordError('');
+    }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert("Account Created Successfully!");
-  };
+ const handleSignup = async (e) => {
+  e.preventDefault();
+  const hasUppercase = /[A-Z]/.test(form.password);
+  const hasSpecialCharacter = /[^A-Za-z0-9\s]/.test(form.password);
+
+  if (!hasUppercase || !hasSpecialCharacter) {
+    setPasswordError('Password must contain at least one uppercase letter and one special character.');
+    return;
+  }
+
+  try {
+    const response = await fetch('http://localhost:3000/api/user/signup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+     body: JSON.stringify({
+     ...form,
+    terms: true
+})
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log(data);
+      navigate('/login');
+    } else {
+      console.error('Error signing up:', response.status);
+    }
+  } catch (error) {
+    console.error('Error signing up:', error);
+  }
+};
 
   return (
     <div className="signup-container">
@@ -30,7 +68,7 @@ function Signup() {
         <h1>Create Account</h1>
         <p>Join Student Marketplace Today!</p>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSignup}>
 
           <input
             type="text"
@@ -65,10 +103,19 @@ function Signup() {
             placeholder="Create Password"
             value={form.password}
             onChange={handleChange}
+            pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).*"
+            title="Password must contain at least one uppercase letter and one special character"
             required
           />
+          {passwordError && (
+            <p className="password-error" role="alert">{passwordError}</p>
+          )}
+          <div>
+           <input type="checkbox" name="terms" id="terms" className="form-checkbox text-red-500 focus:ring-red-500" required />
+            <span className="ml-2 text-gray-700">I agree to the <a href="#" className="text-red-500 hover:underline">terms and conditions</a></span>
+          </div>
 
-          <button type="submit">
+          <button  type="submit">
             Sign Up
           </button>
 

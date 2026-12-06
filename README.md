@@ -1,4 +1,16 @@
-I# React + Vite
+I# Student Hub
+
+## Backend setup
+
+Copy `backend/config.example.js` to `backend/config.js`, then set your MongoDB
+connection string and a long random session secret in `backend/config.js`.
+Ensure MongoDB Atlas allows your IP address and that the database user has
+access to the selected database.
+
+From the `backend` folder, run `npm install` once and then `node app.js`. Start
+the frontend from the project root with `npm run dev`.
+
+## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

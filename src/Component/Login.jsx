@@ -1,9 +1,53 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 
-function Login() {
+function Login({ onLogin }) {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleLogin = async (e) => {
+  e.preventDefault();
+  setErrorMessage('');
+  try {
+    const response = await fetch(
+      'http://localhost:3000/api/user/login',
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setErrorMessage(data.message);
+     if (data.message === 'Wrong password') {
+    setPassword('');
+      }
+      return;
+    }
+
+    setErrorMessage('');
+    onLogin(data.user);
+    navigate('/');
+
+  } catch (error) {
+    console.log(error);
+    setErrorMessage('Server connection failed');
+  }
+};
 
   return (
     <div className="login-container">
@@ -12,11 +56,13 @@ function Login() {
         <h1>Welcome Back!</h1>
         <p>Login to your Student Marketplace</p>
 
-        <form>
+        <form onSubmit={handleLogin}>
           <label>Email Address</label>
           <input
             type="email"
             placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
 
@@ -25,6 +71,8 @@ function Login() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
             <span onClick={() => setShowPassword(!showPassword)}>
@@ -42,7 +90,7 @@ function Login() {
               Forgot Password?
             </Link>
           </div>
-
+          {errorMessage && <p className="login-error">{errorMessage}</p>}
           <button type="submit">LOGIN</button>
         </form>
 
