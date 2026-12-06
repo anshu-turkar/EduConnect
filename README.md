@@ -10,6 +10,22 @@ access to the selected database.
 From the `backend` folder, run `npm install` once and then `node app.js`. Start
 the frontend from the project root with `npm run dev`.
 
+## Product image uploads
+
+Product images are uploaded as JPEG, PNG, WebP, or GIF files up to 5 MB.
+The backend stores them in `backend/uploads/`, serves them from `/uploads/`,
+and saves each product's image URL and owner in MongoDB. The uploads folder is
+excluded from Git so local product images are not committed.
+
+## Room rental and tiffin listings
+
+The Room Rental and Tiffin Service explore pages use their own MongoDB models
+and `/api/rooms` and `/api/tiffins` API routes. Signed-in users can create,
+edit, and delete their own listings; the API checks ownership for every change.
+Each listing accepts up to six JPEG, PNG, WebP, or GIF images (5 MB each), saved
+to `backend/uploads/` and served from `/uploads/`. Room and tiffin forms, search
+filters, details, and contact links are available from the Categories page.
+
 ## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

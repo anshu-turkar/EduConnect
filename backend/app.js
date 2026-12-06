@@ -5,6 +5,7 @@ const express=require('express')
 const mongoose=require('mongoose')
 const session=require('express-session')
 const MongoDBStore=require('connect-mongodb-session')(session)
+const path=require('path')
 const DB_PATH="mongodb+srv://anshuturkar03_db_user:Anshuturkar2006@completecoding.mwnr9df.mongodb.net/minor-project?appName=completecoding";
 const cors=require('cors');
 
@@ -21,6 +22,7 @@ app.use(cors({
   origin: 'http://localhost:5173',
   credentials: true,
 }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.json());
 app.use(session({
   secret: 'student-marketplace-secret-change-this',
@@ -38,10 +40,20 @@ app.get('/',(req,res,nextt)=>{
   res.send('student marketplace backend')
 })
 const userRoutes=require('./routes/userRoutes')
+const productRoutes=require('./routes/productRoutes')
+const orderRoutes=require('./routes/orderRoutes')
+const roomRoutes=require('./routes/roomRoutes')
+const tiffinRoutes=require('./routes/tiffinRoutes')
 
 app.use('/api/user',userRoutes)
+app.use('/api/products',productRoutes)
+app.use('/api/orders',orderRoutes)
+app.use('/api/rooms',roomRoutes)
+app.use('/api/tiffins',tiffinRoutes)
 
-
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'API endpoint not found.' });
+});
 
 const PORT=3000;
 mongoose.connect(DB_PATH)

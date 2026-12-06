@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { readApiResponse } from '../api';
 
 function Sell() {
-
-  const [image, setImage] = useState(null);
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditing = Boolean(id);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [product, setProduct] = useState({
     name: '',
@@ -14,6 +21,34 @@ function Sell() {
     phone: ''
   });
 
+  useEffect(() => {
+    if (!isEditing) return;
+
+    fetch(`http://localhost:3000/api/products/${id}`, { credentials: 'include' })
+      .then(async (response) => {
+        const data = await readApiResponse(response, 'Unable to load product.');
+        if (!response.ok) throw new Error(data.message || 'Unable to load product.');
+        setProduct({
+          name: data.product.name,
+          category: data.product.category,
+          price: String(data.product.price),
+          condition: data.product.condition,
+          type: data.product.type,
+          description: data.product.description,
+          phone: String(data.product.phone)
+        });
+        setImagePreview(data.product.imageUrl ? `http://localhost:3000${data.product.imageUrl}` : '');
+      })
+      .catch((fetchError) => setFormError(fetchError.message));
+  }, [id, isEditing]);
+
+  useEffect(() => {
+    const previewUrl = imagePreview;
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [imagePreview]);
+
   const handleChange = (e) => {
     setProduct({
       ...product,
@@ -22,22 +57,64 @@ function Sell() {
   };
 
   const handleImage = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files[0] || null;
+    setFormError('');
 
-    if (file) {
-      setImage(URL.createObjectURL(file));
+    if (file && !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+      setImageFile(null);
+      setImagePreview('');
+      setFormError('Choose a JPEG, PNG, WebP, or GIF image.');
+      e.target.value = '';
+      return;
     }
+
+    if (file && file.size > 5 * 1024 * 1024) {
+      setImageFile(null);
+      setImagePreview('');
+      setFormError('Choose an image smaller than 5 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    setImageFile(file);
+    setImagePreview(file ? URL.createObjectURL(file) : '');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError('');
+    setIsSubmitting(true);
 
-    console.log({
-      ...product,
-      image
-    });
+    const formData = new FormData();
+    Object.entries(product).forEach(([key, value]) => formData.append(key, value));
+    if (imageFile) formData.append('image', imageFile);
 
-    alert('Product submitted successfully!');
+    try {
+      const response = await fetch(
+        isEditing ? `http://localhost:3000/api/products/${id}` : 'http://localhost:3000/api/products',
+        {
+        method: isEditing ? 'PUT' : 'POST',
+        credentials: 'include',
+        body: formData
+        }
+      );
+      const data = await readApiResponse(response, 'Unable to save product.');
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to post this product.');
+      }
+
+      navigate('/my-products');
+    } catch (error) {
+      setFormError(
+        error.message ||
+        (isEditing
+          ? 'Unable to update this product. Please try again.'
+          : 'Unable to post this product. Please try again.')
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -45,8 +122,8 @@ function Sell() {
     <div className="sell-page">
 
       <div className="sell-heading">
-        <h1>Sell or Exchange</h1>
-        <p>Give your unused items a new home!</p>
+        <h1>{isEditing ? 'Edit your product' : 'Sell, Buy or Exchange'}</h1>
+        <p>{isEditing ? 'Update your listing details' : 'Give your unused items a new home!'}</p>
       </div>
 
       <div className="sell-container">
@@ -65,7 +142,7 @@ function Sell() {
             placeholder="Enter product name"
             value={product.name}
             onChange={handleChange}
-            required
+            required={!isEditing}
           />
 
           {/* Category */}
@@ -84,6 +161,8 @@ function Sell() {
             <option value="Furniture">Furniture</option>
             <option value="Notes">Study Notes</option>
             <option value="Clothing">Clothing</option>
+            <option value="Room Rental">Room Rental</option>
+            <option value="Tiffin Service">Tiffin Service</option>
             <option value="Other">Other</option>
           </select>
 
@@ -93,14 +172,14 @@ function Sell() {
 
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleImage}
             required
           />
 
-          {image && (
+          {imagePreview && (
             <div className="image-preview">
-              <img src={image} alt="Product Preview" />
+              <img src={imagePreview} alt="Product preview" />
             </div>
           )}
 
@@ -135,7 +214,7 @@ function Sell() {
             <option value="Used">Used</option>
           </select>
 
-          {/* Sell or Exchange */}
+          {/* Sell, Buy or Exchange */}
 
           <label>Choose Option</label>
 
@@ -145,8 +224,12 @@ function Sell() {
             onChange={handleChange}
           >
             <option value="Sell">Sell</option>
+            <option value="Buy">Buy</option>
             <option value="Exchange">Exchange</option>
-            <option value="Both">Sell or Exchange</option>
+            <option value="Sell or Buy">Sell or Buy</option>
+            <option value="Sell or Exchange">Sell or Exchange</option>
+            <option value="Buy or Exchange">Buy or Exchange</option>
+            <option value="Both">Sell, Buy or Exchange</option>
           </select>
 
           {/* Description */}
@@ -175,8 +258,12 @@ function Sell() {
             required
           />
 
-          <button type="submit" className="sell-submit">
-            Post Your Product
+          {formError && <p className="sell-error" role="alert">{formError}</p>}
+
+          <button type="submit" className="sell-submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? (isEditing ? 'Saving...' : 'Posting...')
+              : (isEditing ? 'Save Changes' : 'Post Your Product')}
           </button>
 
         </form>

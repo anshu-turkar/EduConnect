@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { readApiResponse } from '../api';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 
@@ -29,7 +30,7 @@ function Login({ onLogin }) {
       }
     );
 
-    const data = await response.json();
+    const data = await readApiResponse(response, 'Unable to login.');
 
     if (!response.ok) {
       setErrorMessage(data.message);

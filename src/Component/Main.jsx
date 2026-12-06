@@ -1,8 +1,24 @@
 
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ProductImage from './ProductImage';
+import { readApiResponse } from '../api';
 
 function Main() {
+  const [products, setProducts] = useState([]);
+  const [productsError, setProductsError] = useState('');
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/products')
+      .then(async (response) => {
+        const data = await readApiResponse(response, 'Unable to load products.');
+        if (!response.ok) throw new Error(data.message || 'Unable to load products.');
+        setProducts(data.products.slice(0, 3));
+      })
+      .catch((error) => setProductsError(error.message))
+      .finally(() => setIsLoadingProducts(false));
+  }, []);
 
   const categories = [
     { icon: "📚", name: "Books" },
@@ -11,24 +27,6 @@ function Main() {
     { icon: "🏠", name: "Room Rental" },
     { icon: "🍱", name: "Tiffin Service" },
     { icon: "👕", name: "Clothing" }
-  ];
-
-  const products = [
-    {
-      name: "Engineering Books",
-      price: "₹299",
-      image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500"
-    },
-    {
-      name: "Laptop",
-      price: "₹15,000",
-      image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500"
-    },
-    {
-      name: "Study Table",
-      price: "₹1,200",
-      image: "https://images.unsplash.com/photo-1499933374294-4584851497cc?w=500"
-    }
   ];
 
   return (
@@ -99,27 +97,26 @@ function Main() {
           <p>Best products at affordable prices</p>
         </div>
 
-        <div className="featured-grid">
-
-          {products.map((item, index) => (
-            <div className="featured-card" key={index}>
-
-              <img src={item.image} alt={item.name} />
-
-              <div className="featured-details">
-                <h3>{item.name}</h3>
-                <h2>{item.price}</h2>
-
-                <Link to="/products">
-                  View Product →
-                </Link>
-               
-              </div>
-
-            </div>
-          ))}
-
-        </div>
+        {isLoadingProducts ? (
+          <p className="products-message">Loading products...</p>
+        ) : productsError ? (
+          <p className="products-message" role="alert">{productsError}</p>
+        ) : products.length === 0 ? (
+          <p className="products-message">No products have been posted yet.</p>
+        ) : (
+          <div className="featured-grid">
+            {products.map((item) => (
+              <article className="featured-card" key={item._id}>
+                <ProductImage imageUrl={item.imageUrl} alt={item.name} />
+                <div className="featured-details">
+                  <h3>{item.name}</h3>
+                  <h2>₹{item.price}</h2>
+                  <Link to={`/products/${item._id}`}>View Product →</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
 
         <div className="view-all">
           <Link to="/products">View All Products →</Link>

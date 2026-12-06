@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { readApiResponse } from '../api';
 
 function Signup() {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ function Signup() {
     });
 
     if (response.ok) {
-      const data = await response.json();
+      const data = await readApiResponse(response, 'Unable to sign up.');
       console.log(data);
       navigate('/login');
     } else {

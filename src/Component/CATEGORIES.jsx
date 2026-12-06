@@ -14,7 +14,7 @@ function CATEGORIES() {
       icon: "💻",
       name: "Electronics",
       desc: "Laptops, Mobiles and Gadgets",
-         path: "/Electronics",
+         path: "/electronics",
 
 
     },
@@ -22,7 +22,7 @@ function CATEGORIES() {
       icon: "🪑",
       name: "Furniture",
       desc: "Furniture for Student Rooms",
-         path: "/Furniture",
+         path: "/furniture",
 
     },
     {
@@ -36,14 +36,14 @@ function CATEGORIES() {
       icon: "🍱",
       name: "Tiffin Service",
       desc: "Healthy and Affordable Food",
-         path: "/Tiffin",
+         path: "/tiffin",
 
     },
     {
       icon: "👕",
       name: "Clothing",
       desc: "Buy and Sell Clothes",
-         path: "/Clothing",
+         path: "/clothing",
 
     }
   ];

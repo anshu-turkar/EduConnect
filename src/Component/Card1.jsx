@@ -1,9 +1,7 @@
-import React from 'react'
-
-function Card1( {titel}) {
+function Card1({ titel, title }) {
   return (
-      <div className="card1">
-      <h2>{titel}</h2>
+    <div className="card1">
+      <h2>{title ?? titel}</h2>
     </div>
   )
 }
