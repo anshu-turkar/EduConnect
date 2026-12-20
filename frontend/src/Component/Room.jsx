@@ -24,7 +24,7 @@ function Room({ user }) {
     setIsLoading(true);
     setError('');
 
-    fetch(`http://localhost:3000/api/rooms?${query}`, { signal: controller.signal })
+    fetch(`/api/rooms?${query}`, { signal: controller.signal })
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load rooms.');
         if (!response.ok) throw new Error(data.message || 'Unable to load rooms.');
@@ -50,7 +50,7 @@ function Room({ user }) {
     setDeletingId(room._id);
     setError('');
     try {
-      const response = await fetch(`http://localhost:3000/api/rooms/${room._id}`, {
+      const response = await fetch(`/api/rooms/${room._id}`, {
         method: 'DELETE',
         credentials: 'include'
       });

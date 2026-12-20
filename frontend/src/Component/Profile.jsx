@@ -31,7 +31,7 @@ function Profile({ user, onUpdateProfile }) {
     setSuccessMessage('');
 
     try {
-      const response = await fetch('http://localhost:3000/api/user/me', {
+      const response = await fetch('/api/user/me', {
         method: 'PATCH',
         credentials: 'include',
         headers: {

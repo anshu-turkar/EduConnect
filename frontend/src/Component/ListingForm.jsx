@@ -181,7 +181,7 @@ function ListingForm({ config, user }) {
           <div className="listing-image-previews">
             {(imagePreviews.length > 0 ? imagePreviews : existingImages).map((imageUrl) => (
               <img
-                src={imageUrl.startsWith('blob:') ? imageUrl : `http://localhost:3000${imageUrl}`}
+                src={imageUrl.startsWith('blob:') ? imageUrl : `${imageUrl}`}
                 alt="Listing preview"
                 key={imageUrl}
               />

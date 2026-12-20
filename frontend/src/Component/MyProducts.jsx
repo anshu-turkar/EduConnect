@@ -15,7 +15,7 @@ function MyProducts() {
     setDeletingId(product._id);
     setError('');
     try {
-      const response = await fetch(`http://localhost:3000/api/products/${product._id}`, {
+      const response = await fetch(`/api/products/${product._id}`, {
         method: 'DELETE',
         credentials: 'include'
       });
@@ -30,7 +30,7 @@ function MyProducts() {
   };
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/products/mine', { credentials: 'include' })
+    fetch('/api/products/mine', { credentials: 'include' })
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load your products.');
         if (!response.ok) throw new Error(data.message || 'Unable to load your products.');

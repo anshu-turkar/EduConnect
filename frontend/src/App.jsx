@@ -34,7 +34,7 @@ function App() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/user/me', {
+    fetch('/api/user/me', {
       method: 'GET',
       credentials: 'include'
     })

@@ -24,7 +24,7 @@ function Sell() {
   useEffect(() => {
     if (!isEditing) return;
 
-    fetch(`http://localhost:3000/api/products/${id}`, { credentials: 'include' })
+    fetch(`/api/products/${id}`, { credentials: 'include' })
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load product.');
         if (!response.ok) throw new Error(data.message || 'Unable to load product.');
@@ -37,7 +37,7 @@ function Sell() {
           description: data.product.description,
           phone: String(data.product.phone)
         });
-        setImagePreview(data.product.imageUrl ? `http://localhost:3000${data.product.imageUrl}` : '');
+        setImagePreview(data.product.imageUrl ? `${data.product.imageUrl}` : '');
       })
       .catch((fetchError) => setFormError(fetchError.message));
   }, [id, isEditing]);
@@ -91,7 +91,7 @@ function Sell() {
 
     try {
       const response = await fetch(
-        isEditing ? `http://localhost:3000/api/products/${id}` : 'http://localhost:3000/api/products',
+        isEditing ? `/api/products/${id}` : '/api/products',
         {
         method: isEditing ? 'PUT' : 'POST',
         credentials: 'include',

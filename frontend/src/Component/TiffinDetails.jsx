@@ -10,7 +10,7 @@ function TiffinDetails({ user }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`http://localhost:3000/api/tiffins/${id}`, {
+    fetch(`/api/tiffins/${id}`, {
       signal: controller.signal,
       credentials: 'include'
     })
@@ -36,7 +36,7 @@ function TiffinDetails({ user }) {
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${tiffin.serviceName}"? This cannot be undone.`)) return;
     try {
-      const response = await fetch(`http://localhost:3000/api/tiffins/${id}`, {
+      const response = await fetch(`/api/tiffins/${id}`, {
         method: 'DELETE',
         credentials: 'include'
       });

@@ -8,7 +8,7 @@ export const readApiResponse = async (response, fallbackMessage = 'Request faile
   const text = await response.text();
   if (text.trimStart().startsWith('<!DOCTYPE') || text.trimStart().startsWith('<html')) {
     throw new Error(
-      'Cannot reach the backend API. Start the backend server at http://localhost:3000.'
+      'Cannot reach the backend API. Start the backend server at .'
     );
   }
 

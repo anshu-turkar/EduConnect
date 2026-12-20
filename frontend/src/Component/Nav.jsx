@@ -38,7 +38,7 @@ function Nav({ user, isCheckingAuth, onLogout }) {
   const handleLogout = async () => {
     try {
       const res = await fetch(
-        'http://localhost:3000/api/user/logout',
+        '/api/user/logout',
         {
           method: 'POST',
           credentials: 'include'

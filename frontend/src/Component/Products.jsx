@@ -11,7 +11,7 @@ function Products() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/products', { credentials: 'include' })
+    fetch('/api/products', { credentials: 'include' })
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load products.');
         if (!response.ok) throw new Error(data.message || 'Unable to load products.');
@@ -22,7 +22,7 @@ function Products() {
   }, []);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/user/me', { credentials: 'include' })
+    fetch('/api/user/me', { credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) {
           setCurrentUser(null);

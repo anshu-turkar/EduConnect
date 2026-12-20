@@ -10,7 +10,7 @@ function Main() {
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/products')
+    fetch('/api/products')
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load products.');
         if (!response.ok) throw new Error(data.message || 'Unable to load products.');

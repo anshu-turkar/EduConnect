@@ -10,7 +10,7 @@ function RoomDetails({ user }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`http://localhost:3000/api/rooms/${id}`, {
+    fetch(`/api/rooms/${id}`, {
       signal: controller.signal,
       credentials: 'include'
     })
@@ -36,7 +36,7 @@ function RoomDetails({ user }) {
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${room.title}"? This cannot be undone.`)) return;
     try {
-      const response = await fetch(`http://localhost:3000/api/rooms/${id}`, {
+      const response = await fetch(`/api/rooms/${id}`, {
         method: 'DELETE',
         credentials: 'include'
       });

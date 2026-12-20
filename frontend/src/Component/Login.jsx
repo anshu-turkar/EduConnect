@@ -16,7 +16,7 @@ function Login({ onLogin }) {
   setErrorMessage('');
   try {
     const response = await fetch(
-      'http://localhost:3000/api/user/login',
+      '/api/user/login',
       {
         method: 'POST',
         credentials: 'include',

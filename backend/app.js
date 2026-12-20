@@ -1,3 +1,4 @@
+require('dotenv').config();
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
@@ -6,11 +7,12 @@ const mongoose=require('mongoose')
 const session=require('express-session')
 const MongoDBStore=require('connect-mongodb-session')(session)
 const path=require('path')
-const DB_PATH="mongodb+srv://anshuturkar03_db_user:Anshuturkar2006@completecoding.mwnr9df.mongodb.net/minor-project?appName=completecoding";
+const DB_PATH = process.env.MONGO_URI;
 const cors=require('cors');
 
 
 const app=express();
+app.set('trust proxy', 1);
 const store=new MongoDBStore({
   uri: DB_PATH,
   collection: 'sessions'
@@ -25,20 +27,17 @@ app.use(cors({
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.json());
 app.use(session({
-  secret: 'student-marketplace-secret-change-this',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   store: store,
   cookie: {
     maxAge: 1000 * 60 * 60 * 24,
     httpOnly: true,
-    secure: false,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax'}
 }));
 
-app.get('/',(req,res,nextt)=>{
-  res.send('student marketplace backend')
-})
 const userRoutes=require('./routes/userRoutes')
 const productRoutes=require('./routes/productRoutes')
 const orderRoutes=require('./routes/orderRoutes')
@@ -55,7 +54,17 @@ app.use('/api', (req, res) => {
   res.status(404).json({ message: 'API endpoint not found.' });
 });
 
-const PORT=3000;
+app.use(express.static(
+  path.join(__dirname, '../frontend/dist')
+));
+
+app.get('/{*splat}', (req, res) => {
+  res.sendFile(
+    path.join(__dirname, '../frontend/dist/index.html')
+  );
+});
+
+const PORT = process.env.PORT || 3000;
 mongoose.connect(DB_PATH)
   .then(()=>{
      app.listen(PORT,()=>{

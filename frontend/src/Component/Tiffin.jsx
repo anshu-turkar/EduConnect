@@ -25,7 +25,7 @@ function Tiffin({ user }) {
     setIsLoading(true);
     setError('');
 
-    fetch(`http://localhost:3000/api/tiffins?${query}`, { signal: controller.signal })
+    fetch(`/api/tiffins?${query}`, { signal: controller.signal })
       .then(async (response) => {
         const data = await readApiResponse(response, 'Unable to load tiffin services.');
         if (!response.ok) throw new Error(data.message || 'Unable to load tiffin services.');
@@ -51,7 +51,7 @@ function Tiffin({ user }) {
     setDeletingId(tiffin._id);
     setError('');
     try {
-      const response = await fetch(`http://localhost:3000/api/tiffins/${tiffin._id}`, {
+      const response = await fetch(`/api/tiffins/${tiffin._id}`, {
         method: 'DELETE',
         credentials: 'include'
       });

@@ -16,7 +16,7 @@ function ProductDetails() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`http://localhost:3000/api/products/${id}`, {
+    fetch(`/api/products/${id}`, {
       credentials: 'include',
       signal: controller.signal
     })
@@ -34,7 +34,7 @@ function ProductDetails() {
   }, [id]);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/user/me', { credentials: 'include' })
+    fetch('/api/user/me', { credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) {
           setCurrentUser(null);

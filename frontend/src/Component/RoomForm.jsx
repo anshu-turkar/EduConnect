@@ -1,7 +1,7 @@
 import ListingForm from './ListingForm';
 
 const config = {
-  endpoint: 'http://localhost:3000/api/rooms',
+  endpoint: '/api/rooms',
   responseKey: 'room',
   noun: 'room',
   heading: 'List a room',

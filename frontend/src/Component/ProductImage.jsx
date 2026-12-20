@@ -18,7 +18,7 @@ function ProductImage({ imageUrl, alt, className = '' }) {
   return (
     <img
       className={className}
-      src={`http://localhost:3000${imageUrl}`}
+      src={`${imageUrl}`}
       alt={alt}
       onError={() => setFailedImageUrl(imageUrl)}
     />

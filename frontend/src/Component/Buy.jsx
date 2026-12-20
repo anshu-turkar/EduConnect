@@ -23,8 +23,8 @@ function Buy() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`http://localhost:3000/api/products/${id}`, { credentials: 'include' }),
-      fetch('http://localhost:3000/api/user/me', { credentials: 'include' })
+      fetch(`/api/products/${id}`, { credentials: 'include' }),
+      fetch('/api/user/me', { credentials: 'include' })
     ])
       .then(async ([productResponse, userResponse]) => {
         const productData = await readApiResponse(productResponse, 'Unable to load product.');
@@ -54,7 +54,7 @@ function Buy() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('http://localhost:3000/api/orders', {
+      const response = await fetch('/api/orders', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

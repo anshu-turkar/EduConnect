@@ -1,7 +1,7 @@
 import ListingForm from './ListingForm';
 
 const config = {
-  endpoint: 'http://localhost:3000/api/tiffins',
+  endpoint: '/api/tiffins',
   responseKey: 'tiffin',
   noun: 'tiffin service',
   heading: 'List your tiffin service',

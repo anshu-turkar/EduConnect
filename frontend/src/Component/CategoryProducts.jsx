@@ -26,7 +26,7 @@ function CategoryProducts({
     setError('');
     setIsLoading(true);
 
-    fetch(`http://localhost:3000/api/products?category=${categoryQuery}`, {
+    fetch(`/api/products?category=${categoryQuery}`, {
       signal: controller.signal
     })
       .then(async (response) => {
@@ -43,7 +43,7 @@ function CategoryProducts({
   }, [categories.join('|')]);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/user/me', { credentials: 'include' })
+    fetch('/api/user/me', { credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) {
           setCurrentUser(null);
